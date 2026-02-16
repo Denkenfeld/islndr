@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISLNDR | The Survival BnB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-strong: rgba(255, 255, 255, 0.25);
+            --border: rgba(255, 255, 255, 0.2);
+            --neon: #00f2ea;
+            --jungle: #0f1c15;
+            --sand: #f4e4bc;
+            --danger: #ff4757;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--jungle);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+
+        /* Utility: Glassmorphism */
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-btn {
+            background: var(--glass-strong);
+            border: 1px solid white;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .glass-btn:hover {
+            background: white;
+            color: var(--jungle);
+            box-shadow: 0 0 15px white;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            filter: brightness(0.6);
+        }
+
+        .hero-content {
+            z-index: 2;
+            padding: 20px;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .hero span { color: var(--neon); }
+
+        .search-bar {
+            margin-top: 40px;
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-input {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            outline: none;
+            flex: 1;
+            min-width: 200px;
+            font-size: 1.1rem;
+        }
+
+        .search-input::placeholder { color: rgba(255,255,255,0.7); }
+
+        /* Trust Badges */
+        .trust-strip {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(to top, black, transparent);
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .trust-item i { color: var(--neon); margin-right: 8px; }
+
+        /* Listings Section */
+        .section-title {
+            padding: 60px 20px 20px;
+            font-size: 2.5rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            position: relative;
+            height: 450px;
+        }
+
+        .card:hover { transform: translateY(-10px); }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-img { transform: scale(1.05); }
+
+        .card-content {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--danger);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .price { font-size: 1.4rem; font-weight: 700; color: var(--neon); }
+        .location { opacity: 0.8; font-size: 0.9rem; margin-bottom: 10px; display: block;}
+        .amenities { display: flex; gap: 10px; font-size: 0.8rem; margin-top: 10px; flex-wrap: wrap;}
+        .amenity { background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 4px; }
+
+        /* Interactive Map Section */
+        .map-section {
+            position: relative;
+            height: 600px;
+            margin: 60px 0;
+            background: #051014;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .philippines-svg {
+            height: 90%;
+            filter: drop-shadow(0 0 10px var(--neon));
+            opacity: 0.3;
+            transition: all 1s ease;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .hotspot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--neon);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--neon);
+            animation: pulse 2s infinite;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        input:focus { border-color: var(--neon); outline: none; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .section-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav style="position: fixed; width: 100%; padding: 20px; z-index: 50; display: flex; justify-content: space-between; align-items: center;" class="glass">
+        <div style="font-weight: 700; font-size: 1.5rem; letter-spacing: -1px;">ISLNDR<span style="color:var(--neon)">.</span></div>
+        <div class="menu-icon" style="font-size: 1.5rem;"><i class="fas fa-bars"></i></div>
+    </nav>
+
+    <section class="hero">
+        <video class="hero-bg" autoplay muted loop playsinline>
+            <source src="beach.mp4" type="video/mp4">
+        </video>
+        <div class="hero-content">
+            <h1>SURVIVE <br><span>IN PARADISE</span></h1>
+            <p style="font-size: 1.2rem; margin-bottom: 30px; opacity: 0.9;">
+                Miete unbewohnte Inseln auf den Philippinen. <br>
+                Keine Touristen. Keine Regeln. Nur du und die Natur.
+            </p>
+            
+            <div class="glass search-bar">
+                <i class="fas fa-map-marker-alt" style="align-self: center; color: var(--neon);"></i>
+                <input type="text" class="search-input" placeholder="Wohin? (z.B. Palawan, Siargao)">
+                <button class="glass-btn">Find Island</button>
+            </div>
+        </div>
+
+        <div class="trust-strip glass">
+            <div class="trust-item"><i class="fas fa-shield-alt"></i> MedEvac Versichert</div>
+            <div class="trust-item"><i class="fas fa-satellite-dish"></i> 24/7 Satelliten-Notruf</div>
+            <div class="trust-item"><i class="fas fa-user-ninja"></i> Lokaler Fixer</div>
+        </div>
+    </section>
+
+    <h2 class="section-title">Survival Spots <span style="font-size:1rem; color:var(--neon)">// Philippinen Launch</span></h2>
+    
+    <div class="grid-container">
+        
+        <div class="card glass">
+            <span class="card-badge">Hardcore</span>
+            <img src="https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="card-img" alt="Island">
+            <div class="card-content glass">
+                <h3>Snake Island Atoll</h3>
+                <span class="location"><i class="fas fa-location-arrow"></i> Palawan, Nord-Sektor</span>
+                <div class="price">€45 <span style="font-size:0.8rem; color:white; font-weight:400">/ Nacht</span></div>
+                <div class="amenities">
+                    <span class="amenity"><i class="fas fa-fire"></i> Machete inkl.</span>
+                    <span class="amenity"><i class="fas fa-tint-slash"></i> Keine Quelle</span>
+                </div>
+                <button class="glass-btn" style="width:100%; margin-top:15px; padding: 10px;" onclick="openModal('Snake Island Atoll')">Expedition starten</button>
+            </div>
+        </div>
+
+        <div class="card glass">
+            <span class="card-badge" style="background: orange;">Moderate</span>
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="card-img" alt="Beach">
+            <div class="card-content glass">
+                <h3>Hidden Lagoon</h3>
+                <span class="location"><i class="fas fa-location-arrow"></i> Coron Area</span>
+                <div class="price">€120 <span style="font-size:0.8rem; color:white; font-weight:400">/ Nacht</span></div>
+                <div class="amenities">
+                    <span class="amenity"><i class="fas fa-campground"></i> Zelt inkl.</span>
+                    <span class="amenity"><i class="fas fa-fish"></i> Spearfishing Gear</span>
+                </div>
+                <button class="glass-btn" style="width:100%; margin-top:15px; padding: 10px;" onclick="openModal('Hidden Lagoon')">Expedition starten</button>
+            </div>
+        </div>
+
+        <div class="card glass">
+            <span class="card-badge" style="background: #00cec9;">Soft</span>
+            <img src="https://images.unsplash.com/photo-1544550581-5f7ceaf7f992?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="card-img" alt="Jungle">
+            <div class="card-content glass">
+                <h3>Jungle Treehouse</h3>
+                <span class="location"><i class="fas fa-location-arrow"></i> Siargao Inland</span>
+                <div class="price">€250 <span style="font-size:0.8rem; color:white; font-weight:400">/ Nacht</span></div>
+                <div class="amenities">
+                    <span class="amenity"><i class="fas fa-solar-panel"></i> Solar Power</span>
+                    <span class="amenity"><i class="fas fa-wifi"></i> Starlink</span>
+                </div>
+                <button class="glass-btn" style="width:100%; margin-top:15px; padding: 10px;" onclick="openModal('Jungle Treehouse')">Expedition starten</button>
+            </div>
+        </div>
+
+    </div>
+
+    <section class="map-section glass">
+        <div class="map-overlay">
+            <h2>Wähle deine Zone</h2>
+            <p>Interaktive Satelliten-Karte (Demo)</p>
+        </div>
+        <svg class="philippines-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+             <path d="M40,10 Q50,5 60,15 T50,40 T40,60 T30,50 T40,10" fill="white" />
+             <path d="M60,60 Q70,55 80,65 T70,90 T60,80" fill="white" />
+        </svg>
+        
+        <div class="hotspot" style="top: 30%; left: 45%;" onclick="alert('Region: Luzon North - Coming Soon')"></div>
+        <div class="hotspot" style="top: 55%; left: 40%;" onclick="alert('Region: Palawan - 12 Inseln verfügbar')"></div>
+        <div class="hotspot" style="top: 70%; left: 65%;" onclick="alert('Region: Mindanao Deep Jungle - Nur für Experten')"></div>
+    </section>
+
+    <section style="padding: 60px 20px; text-align: center; max-width: 800px; margin: 0 auto;">
+        <h2>Nicht nur Urlaub. <br><span style="color:var(--neon)">Ein Test deines Charakters.</span></h2>
+        <p style="margin-top: 20px; line-height: 1.6; opacity: 0.8;">
+            ISLNDR bietet dir Zugang zu den unberührtesten Orten der Welt. Aber wir lassen dich nicht allein.
+            Jeder Spot kommt mit einem <strong>"Guardian Angel"</strong> Protokoll: Ein lokaler Fischer oder Guide checkt einmal alle 48h per Fernglas oder Drohne, ob alles okay ist. Dazu gibts ein wasserfestes Notfall-Kit.
+        </p>
+    </section>
+
+    <footer style="padding: 40px 20px; text-align: center; border-top: 1px solid var(--border); font-size: 0.8rem; opacity: 0.6;">
+        <p>&copy; 2024 ISLNDR Inc. Manila / Berlin.</p>
+        <div style="margin-top: 10px;">
+            <i class="fab fa-instagram" style="margin: 0 10px;"></i>
+            <i class="fab fa-tiktok" style="margin: 0 10px;"></i>
+            <i class="fab fa-twitter" style="margin: 0 10px;"></i>
+        </div>
+    </footer>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content glass">
+            <div class="close-modal" onclick="closeModal()">&times;</div>
+            <h2 style="margin-bottom: 20px;">Anfrage: <span id="modalTarget" style="color:var(--neon)">Island</span></h2>
+            <form onsubmit="event.preventDefault(); alert('Anfrage gesendet! Dein Survival Guide meldet sich in Kürze.'); closeModal();">
+                <input type="text" placeholder="Dein Name" required>
+                <input type="email" placeholder="Email" required>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" onfocus="(this.type='date')" placeholder="Check-in">
+                    <input type="text" onfocus="(this.type='date')" placeholder="Check-out">
+                </div>
+                <select>
+                    <option>Survival Level: Anfänger</option>
+                    <option>Survival Level: Fortgeschritten</option>
+                    <option>Survival Level: Bear Grylls</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 0.8rem;">
+                    <input type="checkbox" style="width: auto; margin: 0;" required>
+                    <label>Ich akzeptiere das Risiko & Versicherungsklausel.</label>
+                </div>
+                <button class="glass-btn" style="width: 100%; background: var(--neon); color: black;">Jetzt Anfragen</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal Logic
+        const modal = document.getElementById('bookingModal');
+        const targetText = document.getElementById('modalTarget');
+
+        function openModal(islandName) {
+            targetText.innerText = islandName;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Sticky Nav Effect
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(15, 28, 21, 0.9)';
+            } else {
+                nav.style.background = 'rgba(255, 255, 255, 0.1)';
+            }
+        });
+    </script>
+</body>
+</html>
